@@ -1,7 +1,5 @@
-
-
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -20,6 +18,7 @@
 
     <script>
         tailwind.config = {
+            darkMode: 'class', // Enable manual dark mode toggle
             theme: {
                 extend: {
                     fontFamily: {
@@ -52,12 +51,19 @@
         .delay-200 { animation-delay: 0.2s; }
         .delay-300 { animation-delay: 0.3s; }
 
-        /* Glassmorphism Card Style */
+        /* Glassmorphism Card Style - Light Mode */
         .glass-card {
             background: rgba(255, 255, 255, 0.85);
             backdrop-filter: blur(12px);
             -webkit-backdrop-filter: blur(12px);
             border: 1px solid rgba(255, 255, 255, 0.3);
+            transition: background-color 0.3s, border-color 0.3s;
+        }
+
+        /* Glassmorphism Card Style - Dark Mode Override */
+        .dark .glass-card {
+            background: rgba(30, 41, 59, 0.7); /* slate-800 with opacity */
+            border: 1px solid rgba(255, 255, 255, 0.1);
         }
         
         /* Smooth Scrolling */
@@ -65,16 +71,33 @@
             scroll-behavior: smooth;
         }
     </style>
-</head>
-<body class="bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 min-h-screen text-slate-800 font-sans selection:bg-brand-light selection:text-white pb-12">
 
-    <!-- Navigation / Header Area (Simple) -->
+    <!-- Script to check local storage for dark mode preference immediately -->
+    <script>
+        if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark')
+        } else {
+            document.documentElement.classList.remove('dark')
+        }
+    </script>
+</head>
+<body class="bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 dark:from-slate-900 dark:via-purple-950 dark:to-slate-900 min-h-screen text-slate-800 dark:text-slate-100 font-sans selection:bg-brand-light selection:text-white pb-12 transition-colors duration-500">
+
+    <!-- Navigation / Header Area -->
     <nav class="w-full p-6 flex justify-between items-center max-w-5xl mx-auto text-white">
         <div class="text-xl font-bold tracking-tight">SEOYEON.DEV</div>
-        <div class="space-x-4 text-sm font-medium opacity-90">
-            <a href="#about" class="hover:text-white/70 transition">About</a>
-            <a href="#skills" class="hover:text-white/70 transition">Skills</a>
-            <a href="#projects" class="hover:text-white/70 transition">Projects</a>
+        <div class="flex items-center space-x-6">
+            <div class="hidden sm:block space-x-4 text-sm font-medium opacity-90">
+                <a href="#about" class="hover:text-white/70 transition">About</a>
+                <a href="#skills" class="hover:text-white/70 transition">Skills</a>
+                <a href="#projects" class="hover:text-white/70 transition">Projects</a>
+            </div>
+            
+            <!-- Dark Mode Toggle Button -->
+            <button onclick="toggleDarkMode()" class="w-10 h-10 rounded-full bg-white/20 backdrop-blur-sm hover:bg-white/30 transition flex items-center justify-center focus:outline-none" aria-label="Toggle Dark Mode">
+                <i class="fa-solid fa-moon dark:hidden"></i> <!-- Show moon in light mode -->
+                <i class="fa-solid fa-sun hidden dark:block text-yellow-300"></i> <!-- Show sun in dark mode -->
+            </button>
         </div>
     </nav>
 
@@ -88,7 +111,7 @@
 
             <!-- Profile Image -->
             <div class="relative shrink-0 group">
-                <div class="w-40 h-40 md:w-48 md:h-48 rounded-full overflow-hidden border-4 border-white shadow-lg relative z-10 transition transform group-hover:scale-105 duration-300">
+                <div class="w-40 h-40 md:w-48 md:h-48 rounded-full overflow-hidden border-4 border-white dark:border-slate-700 shadow-lg relative z-10 transition transform group-hover:scale-105 duration-300">
                     <!-- Placeholder Avatar using UI Avatars API -->
                     <img src="https://ui-avatars.com/api/?name=Seo+Yeon&background=8b5cf6&color=fff&size=256&font-size=0.4" alt="김서연 프로필" class="w-full h-full object-cover">
                 </div>
@@ -97,21 +120,21 @@
 
             <!-- Profile Info -->
             <div class="text-center md:text-left z-10 w-full">
-                <div class="inline-block px-3 py-1 mb-2 text-xs font-semibold tracking-wider text-brand-dark uppercase bg-brand-light/20 rounded-full">
+                <div class="inline-block px-3 py-1 mb-2 text-xs font-semibold tracking-wider text-brand-dark dark:text-brand-light uppercase bg-brand-light/20 rounded-full">
                     Frontend Developer
                 </div>
-                <h1 class="text-3xl md:text-5xl font-bold mb-2 text-slate-900">김서연 <span class="text-xl md:text-2xl font-normal text-slate-500 ml-1">(Kim Seoyeon)</span></h1>
-                <p class="text-lg md:text-xl text-slate-600 mb-6 font-medium">
+                <h1 class="text-3xl md:text-5xl font-bold mb-2 text-slate-900 dark:text-white">김서연 <span class="text-xl md:text-2xl font-normal text-slate-500 dark:text-slate-400 ml-1">(Kim Seoyeon)</span></h1>
+                <p class="text-lg md:text-xl text-slate-600 dark:text-slate-300 mb-6 font-medium">
                     "사용자 경험을 최우선으로 생각하는 프론트엔드 개발자입니다."
                 </p>
                 
                 <!-- Social Links -->
                 <div class="flex flex-wrap justify-center md:justify-start gap-3">
-                    <a href="mailto:seoyeon.kim@example.com" class="flex items-center gap-2 px-4 py-2 bg-slate-900 text-white rounded-lg hover:bg-slate-700 transition shadow-md group">
+                    <a href="mailto:seoyeon.kim@example.com" class="flex items-center gap-2 px-4 py-2 bg-slate-900 dark:bg-slate-700 text-white rounded-lg hover:bg-slate-700 dark:hover:bg-slate-600 transition shadow-md group">
                         <i class="fa-regular fa-envelope"></i>
                         <span>Email Me</span>
                     </a>
-                    <a href="https://github.com/seoyeonkim" target="_blank" class="w-10 h-10 flex items-center justify-center bg-white text-slate-900 rounded-lg shadow-md hover:text-brand hover:scale-110 transition">
+                    <a href="https://github.com/seoyeonkim" target="_blank" class="w-10 h-10 flex items-center justify-center bg-white dark:bg-slate-800 text-slate-900 dark:text-white rounded-lg shadow-md hover:text-brand dark:hover:text-brand-light hover:scale-110 transition">
                         <i class="fa-brands fa-github text-xl"></i>
                     </a>
                     <a href="https://linkedin.com/in/seoyeonkim" target="_blank" class="w-10 h-10 flex items-center justify-center bg-[#0077b5] text-white rounded-lg shadow-md hover:brightness-110 hover:scale-110 transition">
@@ -128,13 +151,13 @@
             
             <!-- 2. About Me Section (Left Column) -->
             <section id="about" class="md:col-span-2 glass-card rounded-3xl p-8 shadow-xl fade-in delay-100 opacity-0 relative">
-                <h2 class="text-2xl font-bold mb-6 flex items-center gap-2 text-slate-800">
-                    <i class="fa-solid fa-user-astronaut text-brand"></i>
+                <h2 class="text-2xl font-bold mb-6 flex items-center gap-2 text-slate-800 dark:text-white">
+                    <i class="fa-solid fa-user-astronaut text-brand dark:text-brand-light"></i>
                     자기소개
                 </h2>
-                <div class="space-y-4 text-slate-600 leading-relaxed">
+                <div class="space-y-4 text-slate-600 dark:text-slate-300 leading-relaxed">
                     <p>
-                        안녕하세요! <strong class="text-brand-dark">3년차 프론트엔드 개발자</strong> 김서연입니다. 
+                        안녕하세요! <strong class="text-brand-dark dark:text-brand-light">3년차 프론트엔드 개발자</strong> 김서연입니다. 
                         단순히 코드를 작성하는 것을 넘어, 사용자가 직관적으로 편안하게 사용할 수 있는 인터페이스를 만드는 것에 깊은 열정을 가지고 있습니다.
                     </p>
                     <p>
@@ -144,21 +167,21 @@
                 </div>
                 
                 <!-- Contact Info Small Block -->
-                <div class="mt-8 pt-6 border-t border-slate-200">
-                    <h3 class="text-sm font-semibold text-slate-400 uppercase mb-3">Contact Information</h3>
+                <div class="mt-8 pt-6 border-t border-slate-200 dark:border-slate-700">
+                    <h3 class="text-sm font-semibold text-slate-400 dark:text-slate-500 uppercase mb-3">Contact Information</h3>
                     <ul class="space-y-3">
                         <li class="flex items-center gap-3 group cursor-pointer" onclick="copyToClipboard('seoyeon.kim@example.com')">
-                            <div class="w-8 h-8 rounded-full bg-blue-100 text-blue-500 flex items-center justify-center text-sm">
+                            <div class="w-8 h-8 rounded-full bg-blue-100 dark:bg-blue-900/50 text-blue-500 dark:text-blue-300 flex items-center justify-center text-sm">
                                 <i class="fa-solid fa-envelope"></i>
                             </div>
-                            <span class="text-slate-700 group-hover:text-brand transition">seoyeon.kim@example.com</span>
-                            <span class="text-xs text-brand opacity-0 group-hover:opacity-100 transition" id="copy-msg">Click to copy</span>
+                            <span class="text-slate-700 dark:text-slate-200 group-hover:text-brand dark:group-hover:text-brand-light transition">seoyeon.kim@example.com</span>
+                            <span class="text-xs text-brand dark:text-brand-light opacity-0 group-hover:opacity-100 transition" id="copy-msg">Click to copy</span>
                         </li>
                         <li class="flex items-center gap-3">
-                            <div class="w-8 h-8 rounded-full bg-purple-100 text-purple-500 flex items-center justify-center text-sm">
+                            <div class="w-8 h-8 rounded-full bg-purple-100 dark:bg-purple-900/50 text-purple-500 dark:text-purple-300 flex items-center justify-center text-sm">
                                 <i class="fa-solid fa-location-dot"></i>
                             </div>
-                            <span class="text-slate-700">Seoul, South Korea</span>
+                            <span class="text-slate-700 dark:text-slate-200">Seoul, South Korea</span>
                         </li>
                     </ul>
                 </div>
@@ -166,38 +189,38 @@
 
             <!-- 3. Tech Stack Section (Right Column) -->
             <section id="skills" class="glass-card rounded-3xl p-8 shadow-xl fade-in delay-200 opacity-0">
-                <h2 class="text-2xl font-bold mb-6 flex items-center gap-2 text-slate-800">
-                    <i class="fa-solid fa-layer-group text-brand"></i>
+                <h2 class="text-2xl font-bold mb-6 flex items-center gap-2 text-slate-800 dark:text-white">
+                    <i class="fa-solid fa-layer-group text-brand dark:text-brand-light"></i>
                     기술 스택
                 </h2>
                 
                 <div class="space-y-6">
                     <div>
-                        <h3 class="text-sm font-bold text-slate-400 uppercase mb-3">Frontend</h3>
+                        <h3 class="text-sm font-bold text-slate-400 dark:text-slate-500 uppercase mb-3">Frontend</h3>
                         <div class="flex flex-wrap gap-2">
-                            <span class="px-3 py-1 bg-blue-100 text-blue-700 rounded-lg text-sm font-medium">React</span>
-                            <span class="px-3 py-1 bg-slate-200 text-slate-800 rounded-lg text-sm font-medium">Next.js</span>
-                            <span class="px-3 py-1 bg-blue-600 text-white rounded-lg text-sm font-medium">TypeScript</span>
-                            <span class="px-3 py-1 bg-green-100 text-green-700 rounded-lg text-sm font-medium">Vue.js</span>
+                            <span class="px-3 py-1 bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-200 rounded-lg text-sm font-medium">React</span>
+                            <span class="px-3 py-1 bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-200 rounded-lg text-sm font-medium">Next.js</span>
+                            <span class="px-3 py-1 bg-blue-600 dark:bg-blue-700 text-white rounded-lg text-sm font-medium">TypeScript</span>
+                            <span class="px-3 py-1 bg-green-100 dark:bg-green-900/50 text-green-700 dark:text-green-200 rounded-lg text-sm font-medium">Vue.js</span>
                         </div>
                     </div>
 
                     <div>
-                        <h3 class="text-sm font-bold text-slate-400 uppercase mb-3">Styling</h3>
+                        <h3 class="text-sm font-bold text-slate-400 dark:text-slate-500 uppercase mb-3">Styling</h3>
                         <div class="flex flex-wrap gap-2">
-                            <span class="px-3 py-1 bg-pink-100 text-pink-700 rounded-lg text-sm font-medium">Tailwind CSS</span>
-                            <span class="px-3 py-1 bg-pink-50 text-pink-600 rounded-lg text-sm font-medium">Sass</span>
-                            <span class="px-3 py-1 bg-yellow-50 text-yellow-700 rounded-lg text-sm font-medium">Styled-components</span>
+                            <span class="px-3 py-1 bg-pink-100 dark:bg-pink-900/50 text-pink-700 dark:text-pink-200 rounded-lg text-sm font-medium">Tailwind CSS</span>
+                            <span class="px-3 py-1 bg-pink-50 dark:bg-pink-900/30 text-pink-600 dark:text-pink-300 rounded-lg text-sm font-medium">Sass</span>
+                            <span class="px-3 py-1 bg-yellow-50 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300 rounded-lg text-sm font-medium">Styled-components</span>
                         </div>
                     </div>
 
                     <div>
-                        <h3 class="text-sm font-bold text-slate-400 uppercase mb-3">Tools & Others</h3>
+                        <h3 class="text-sm font-bold text-slate-400 dark:text-slate-500 uppercase mb-3">Tools & Others</h3>
                         <div class="flex flex-wrap gap-2">
-                            <span class="px-3 py-1 bg-orange-100 text-orange-700 rounded-lg text-sm font-medium">Git</span>
-                            <span class="px-3 py-1 bg-purple-100 text-purple-700 rounded-lg text-sm font-medium">Figma</span>
-                            <span class="px-3 py-1 bg-gray-100 text-gray-700 rounded-lg text-sm font-medium">Firebase</span>
-                            <span class="px-3 py-1 bg-cyan-50 text-cyan-700 rounded-lg text-sm font-medium">GraphQL</span>
+                            <span class="px-3 py-1 bg-orange-100 dark:bg-orange-900/50 text-orange-700 dark:text-orange-200 rounded-lg text-sm font-medium">Git</span>
+                            <span class="px-3 py-1 bg-purple-100 dark:bg-purple-900/50 text-purple-700 dark:text-purple-200 rounded-lg text-sm font-medium">Figma</span>
+                            <span class="px-3 py-1 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 rounded-lg text-sm font-medium">Firebase</span>
+                            <span class="px-3 py-1 bg-cyan-50 dark:bg-cyan-900/30 text-cyan-700 dark:text-cyan-200 rounded-lg text-sm font-medium">GraphQL</span>
                         </div>
                     </div>
                 </div>
@@ -206,58 +229,58 @@
 
         <!-- 4. Projects Section -->
         <section id="projects" class="glass-card rounded-3xl p-8 shadow-xl fade-in delay-300 opacity-0">
-            <h2 class="text-2xl font-bold mb-8 flex items-center gap-2 text-slate-800">
-                <i class="fa-solid fa-code text-brand"></i>
+            <h2 class="text-2xl font-bold mb-8 flex items-center gap-2 text-slate-800 dark:text-white">
+                <i class="fa-solid fa-code text-brand dark:text-brand-light"></i>
                 프로젝트 경험
             </h2>
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                 
                 <!-- Project Card 1 -->
-                <div class="bg-white/60 rounded-2xl p-6 border border-white/50 hover:shadow-lg transition hover:-translate-y-1">
-                    <div class="w-12 h-12 bg-indigo-100 rounded-xl flex items-center justify-center text-indigo-600 text-xl mb-4">
+                <div class="bg-white/60 dark:bg-slate-800/60 rounded-2xl p-6 border border-white/50 dark:border-white/10 hover:shadow-lg transition hover:-translate-y-1">
+                    <div class="w-12 h-12 bg-indigo-100 dark:bg-indigo-900/50 rounded-xl flex items-center justify-center text-indigo-600 dark:text-indigo-300 text-xl mb-4">
                         <i class="fa-solid fa-cart-shopping"></i>
                     </div>
-                    <div class="text-xs font-bold text-indigo-500 mb-1">2024</div>
-                    <h3 class="text-lg font-bold text-slate-800 mb-2">E-commerce 플랫폼 리뉴얼</h3>
-                    <p class="text-slate-600 text-sm mb-4">
+                    <div class="text-xs font-bold text-indigo-500 dark:text-indigo-400 mb-1">2024</div>
+                    <h3 class="text-lg font-bold text-slate-800 dark:text-slate-100 mb-2">E-commerce 플랫폼 리뉴얼</h3>
+                    <p class="text-slate-600 dark:text-slate-300 text-sm mb-4">
                         기존 쇼핑몰의 성능 개선 및 UI/UX 전면 개편. 로딩 속도 40% 개선 달성.
                     </p>
                     <div class="flex flex-wrap gap-1">
-                        <span class="text-xs px-2 py-1 bg-slate-100 text-slate-600 rounded">Next.js</span>
-                        <span class="text-xs px-2 py-1 bg-slate-100 text-slate-600 rounded">React Query</span>
+                        <span class="text-xs px-2 py-1 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 rounded">Next.js</span>
+                        <span class="text-xs px-2 py-1 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 rounded">React Query</span>
                     </div>
                 </div>
 
                 <!-- Project Card 2 -->
-                <div class="bg-white/60 rounded-2xl p-6 border border-white/50 hover:shadow-lg transition hover:-translate-y-1">
-                    <div class="w-12 h-12 bg-emerald-100 rounded-xl flex items-center justify-center text-emerald-600 text-xl mb-4">
+                <div class="bg-white/60 dark:bg-slate-800/60 rounded-2xl p-6 border border-white/50 dark:border-white/10 hover:shadow-lg transition hover:-translate-y-1">
+                    <div class="w-12 h-12 bg-emerald-100 dark:bg-emerald-900/50 rounded-xl flex items-center justify-center text-emerald-600 dark:text-emerald-300 text-xl mb-4">
                         <i class="fa-solid fa-mobile-screen"></i>
                     </div>
-                    <div class="text-xs font-bold text-emerald-500 mb-1">2023</div>
-                    <h3 class="text-lg font-bold text-slate-800 mb-2">모바일 반응형 대시보드</h3>
-                    <p class="text-slate-600 text-sm mb-4">
+                    <div class="text-xs font-bold text-emerald-500 dark:text-emerald-400 mb-1">2023</div>
+                    <h3 class="text-lg font-bold text-slate-800 dark:text-slate-100 mb-2">모바일 반응형 대시보드</h3>
+                    <p class="text-slate-600 dark:text-slate-300 text-sm mb-4">
                         다양한 데이터를 시각화하여 보여주는 관리자용 모바일 대시보드 개발.
                     </p>
                     <div class="flex flex-wrap gap-1">
-                        <span class="text-xs px-2 py-1 bg-slate-100 text-slate-600 rounded">Vue.js</span>
-                        <span class="text-xs px-2 py-1 bg-slate-100 text-slate-600 rounded">Chart.js</span>
+                        <span class="text-xs px-2 py-1 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 rounded">Vue.js</span>
+                        <span class="text-xs px-2 py-1 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 rounded">Chart.js</span>
                     </div>
                 </div>
 
                 <!-- Project Card 3 -->
-                <div class="bg-white/60 rounded-2xl p-6 border border-white/50 hover:shadow-lg transition hover:-translate-y-1">
-                    <div class="w-12 h-12 bg-rose-100 rounded-xl flex items-center justify-center text-rose-600 text-xl mb-4">
+                <div class="bg-white/60 dark:bg-slate-800/60 rounded-2xl p-6 border border-white/50 dark:border-white/10 hover:shadow-lg transition hover:-translate-y-1">
+                    <div class="w-12 h-12 bg-rose-100 dark:bg-rose-900/50 rounded-xl flex items-center justify-center text-rose-600 dark:text-rose-300 text-xl mb-4">
                         <i class="fa-solid fa-palette"></i>
                     </div>
-                    <div class="text-xs font-bold text-rose-500 mb-1">2023</div>
-                    <h3 class="text-lg font-bold text-slate-800 mb-2">디자인 시스템 구축</h3>
-                    <p class="text-slate-600 text-sm mb-4">
+                    <div class="text-xs font-bold text-rose-500 dark:text-rose-400 mb-1">2023</div>
+                    <h3 class="text-lg font-bold text-slate-800 dark:text-slate-100 mb-2">디자인 시스템 구축</h3>
+                    <p class="text-slate-600 dark:text-slate-300 text-sm mb-4">
                         재사용 가능한 UI 컴포넌트 라이브러리 제작 및 사내 배포. 개발 생산성 향상.
                     </p>
                     <div class="flex flex-wrap gap-1">
-                        <span class="text-xs px-2 py-1 bg-slate-100 text-slate-600 rounded">Storybook</span>
-                        <span class="text-xs px-2 py-1 bg-slate-100 text-slate-600 rounded">TypeScript</span>
+                        <span class="text-xs px-2 py-1 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 rounded">Storybook</span>
+                        <span class="text-xs px-2 py-1 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 rounded">TypeScript</span>
                     </div>
                 </div>
 
@@ -279,6 +302,16 @@
     </div>
 
     <script>
+        function toggleDarkMode() {
+            if (document.documentElement.classList.contains('dark')) {
+                document.documentElement.classList.remove('dark');
+                localStorage.theme = 'light';
+            } else {
+                document.documentElement.classList.add('dark');
+                localStorage.theme = 'dark';
+            }
+        }
+
         function copyToClipboard(text) {
             // Create a temporary textarea element
             const textarea = document.createElement('textarea');
